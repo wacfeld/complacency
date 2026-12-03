@@ -342,7 +342,7 @@ A chart folder must contain:
 - Exactly one `.wav` file, containing the song
 - One or more `.txt` files with format <`NUMBER-NAME.txt`> (where <`NUMBER`> is a non-negative integer), containing the charts in order of difficulty
 
-The folder may also contain a file named <`info.txt`>, containing a short (1024 characters or less) description of the song to be displayed in the settings menu.
+The folder may also contain a file named <`info.txt`>, containing a short (up to 1024 characters) description of the song to be displayed in the settings menu.
 
 All other files will be ignored.
 
@@ -365,7 +365,7 @@ info.txt
 In this section we start by illustrating the basic chart file format with a simple example.
 We then introduce the most important chart-making features in a logical order.
 
-> **Note:** The [Appendix](#appendix) contains a detailed description of every [command](#commands-and-state-variables) and feature, including ones not covered in this section.
+> **Note:** The [Appendix](#appendix) contains a detailed description of every [command](#commands-and-state-variables), including ones not covered in this section.
 > It also contains a formal description of the chart [syntax](#note-syntax) and a [glossary](#glossary) defining all italicized terms.
 
 ### Basic Format
@@ -377,12 +377,12 @@ A chart file is a sequence of [*commands*](#command) and [*note lines*](#note-li
 
 Commands and note lines must be placed on separate lines, and are parsed in order like a computer program.
 
-A <`#`> character causes the rest of a line to be ignored, allowing for comments.
+> **Note:** A <`#`> character causes the rest of a line to be ignored, allowing for comments.
 Empty lines are ignored.
 
 #### Example - Intro Chart
 
-> **Note:** All lanes in chart files are 0-indexed. In other words, lane 0 is the leftmost lane and lane 6 is the rightmost lane.
+> **Note:** All lanes in chart files are 0-indexed. In other words, 0 refers to the leftmost lane and 6 refers to the rightmost lane.
 
 Here is the chart that loops during the intro screen:
 
@@ -423,14 +423,13 @@ Likewise, the <`#`> and everything after it in line 3 is ignored.
 
 All chart timings are measured in [*subdivisions*](#subdivision), where 1000 subdivisions equal 1 beat.
 At 120 BPM, 1000 subdivisions equal half a second, 250 subdivisions equal one eighth of a second, etc.
-Subdivisions are always whole numbers.
+When converting from real time, subdivisions are always rounded to the nearest whole number.
 
 The [`bpm` command](#bpm) can be used to set the chart's BPM to any positive floating point number.
-Because the engine uses this number to convert between subdivisions and real time, it is recommended to use this command once at the start of the chart and nowhere else.
+If no `bpm` command appears in the chart then the BPM will default to 60.
 
-In case the chart requires tempo changes, the [`tempbpm` command](#tempbpm) can be used.
-
-> **Note:** If no `bpm` command appears in the chart then the BPM will default to 60.
+> **Note:** Because the engine uses the BPM to convert between subdivisions and real time, it is recommended to use this command once at the start of the chart and nowhere else.
+> The [`tempbpm` command](#tempbpm) can be used for mid-chart tempo changes.
 
 #### Aside - Musical Durations
 
@@ -456,7 +455,7 @@ A <`3`> means the note will always be placed in lane 3, while a <`135`> means th
 
 > **Note:** A <`*`> may be used as an alias for <`0123456`>, meaning that the note may be placed in any lane.
 
-Placing a <`~`> followed by a non-negative integer length turns the note into a hold note with the given length.
+Placing a <`~`> followed by a non-negative integer length at the end of a note token turns the note into a hold note with the given length.
 If the length is omitted, it will default to the note line's duration.
 
 #### Example - Basic Randomization
@@ -1827,7 +1826,7 @@ If <`X`> is an unsigned non-negative integer, <`F`> is a floating point number a
 - <`goto X`> will set the current time to X
 - <`goto +X`> will add X to the current time
 - <`goto -X`> will subtract X from the current time
-- <`goto !F`> will set the current time to F in seconds
+- <`goto !F`> will set the current time to F in seconds (after converting to subdivisions and rounding to the nearest integer)
 - <`goto L`> will set the current time to wherever L is
 
 #### Example
