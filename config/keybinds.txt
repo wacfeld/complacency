@@ -1,0 +1,21 @@
+# You can set your keyboard keybindings in this file
+# Controller bindings are hardcoded and cannot be changed
+# Each keybinding corresponds to an SDL scancode, which you can find here https://wiki.libsdl.org/SDL3/SDL_Scancode
+# For example, the A key has a scancode of 4, spacebar has a scancode of 44, left shift has a scancode of 225, etc.
+# Each scancode must be on its own line (order matters!)
+# '#' causes the rest of the line to be ignored, allowing for comments
+22  # lane 1 (S)
+7   # lane 2 (D)
+9   # lane 3 (F)
+44  # lane 4 (space)
+13  # lane 5 (J)
+14  # lane 6 (K)
+15  # lane 7 (L)
+40  # start/pause/unpause (return)
+16  # return to menu (M)
+21  # restart (R)
+80  # adjust setting left (left arrow)
+79  # adjust setting right (right arrow)
+82  # previous setting (up arrow)
+81  # next setting (down arrow)
+225 # adjust setting faster (shift)

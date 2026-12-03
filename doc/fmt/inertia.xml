@@ -1,0 +1,47 @@
+<!-- adapted from https://kate-editor.org/syntax/data/syntax/wavefront-obj.xml -->
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE language>
+<language name="inertia" section="Scripts" extensions="*.txt">
+    <highlighting>
+        <list name="keywords">
+            <item>goto</item>
+            <item>reset</item>
+            <item>color</item>
+            <item>hue</item>
+            <item>clearance</item>
+            <item>truncate</item>
+            <item>group</item>
+            <item>holdtarget</item>
+            <item>blendmode</item>
+            <item>bpm</item>
+            <item>tempbpm</item>
+            <item>time</item>
+            <item>end</item>
+        </list>
+        <contexts>
+            <context name="Normal" attribute="Normal Text" lineEndContext="#stay">
+                <DetectSpaces/>
+                <!-- <Float attribute="Float" context="#stay"/> -->
+                <!-- <Int attribute="Decimal" context="#stay"/> -->
+                <keyword attribute="Keyword" context="#stay" String="keywords" column="0"/>
+                <DetectChar attribute="Comment" context="Comment" char="#"/>
+            </context>
+            <context name="Comment" attribute="Comment" lineEndContext="#pop">
+                <DetectSpaces/>
+                <IncludeRules context="##Comments"/>
+            </context>
+        </contexts>
+        <itemDatas>
+            <itemData name="Normal Text" defStyleNum="dsNormal"/>
+            <itemData name="Keyword" defStyleNum="dsDecVal"/>
+            <!-- <itemData name="Decimal" defStyleNum="dsDecVal"/> -->
+            <!-- <itemData name="Float" defStyleNum="dsFloat"/> -->
+            <itemData name="Comment" defStyleNum="dsString"/>
+        </itemDatas>
+    </highlighting>
+    <general>
+        <comments>
+            <comment name="singleLine" start="#"/>
+        </comments>
+    </general>
+</language>

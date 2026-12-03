@@ -1,0 +1,11 @@
+# You can set custom lane colors in this file
+# The game must be restarted to reload this file
+# Each color must be in hexadecimal RGB format and must be placed on its own line
+# '#' causes the rest of the line to be ignored, allowing for comments
+FFFFFF # lane 1
+00BFFF # lane 2
+FFFFFF # lane 3
+00BFFF # lane 4
+FFFFFF # lane 5
+00BFFF # lane 6
+FFFFFF # lane 7

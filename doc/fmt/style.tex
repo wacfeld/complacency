@@ -1,0 +1,47 @@
+\usepackage{xcolor}
+\definecolor{mygold}{HTML}{FFD700}
+\definecolor{myorange}{HTML}{FFA500}
+\definecolor{mygreen}{HTML}{00FF00}
+\definecolor{myturquoise}{HTML}{00FFFF}
+\definecolor{myred}{HTML}{FF0000}
+
+\definecolor{Light}{HTML}{E8E8E8}
+
+% https://tex.stackexchange.com/questions/7530/height-of-colorbox
+%Define a reference depth. 
+%You can choose either relative or absolute.
+%--------------------------
+\newlength{\DepthReference}
+\settodepth{\DepthReference}{l}%relative to a depth of a letter.
+%\setlength{\DepthReference}{6pt}%absolute value.
+
+%Define a reference Height. 
+%You can choose either relative or absolute.
+%--------------------------
+\newlength{\HeightReference}
+\settoheight{\HeightReference}{l}
+%\setlength{\HeightReference}{6pt}
+
+\newlength{\Width}%
+
+\newcommand{\MyColorBox}[2]%
+{%
+    \settowidth{\Width}{#2}%
+    %\setlength{\fboxsep}{0pt}%
+    \colorbox{#1}%
+    {%      
+        \raisebox{-\DepthReference}%
+        {%
+                \parbox[b][\HeightReference+\DepthReference][b]{\Width}{\centering#2}%
+        }%
+    }%
+}
+
+\usepackage{titlesec}
+\titleformat*{\paragraph}{\normalsize\bfseries}
+\titleformat*{\subsubsection}{\large\bfseries}
+\titleformat*{\subsection}{\Large\bfseries}
+\titleformat*{\section}{\LARGE\bfseries}
+
+\titleformat{\paragraph}[hang]{\normalfont\normalsize\bfseries}{\theparagraph}{1em}{}
+\titlespacing*{\paragraph}{0pt}{3.25ex plus 1ex minus .2ex}{0.5em}

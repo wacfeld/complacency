@@ -1,0 +1,23 @@
+digraph G {
+	graph [layout=dot rankdir=LR dpi=300]
+
+    BLANK [style=invis; shape=point]
+
+	INTRO [shape=box]
+	{ rank=same; PLAY [shape=box]; PAUSE [shape=box]; }
+	RESULTS [shape=box]
+
+    BLANK -> INTRO [label="(startup)"]
+
+    INTRO -> INTRO [label="Restart"; fontname="Consolas"]
+	INTRO -> PLAY [label="Start"; weight=100; minlen=2; fontname="Consolas"]
+
+	PAUSE -> PLAY [headlabel="Restart"; labeldistance=4; labelangle=-42; fontname="Consolas"]
+    PAUSE -> PLAY [headlabel="Start"; dir=both; labeldistance=3.25; labelangle=35; fontname="Consolas"]
+	PAUSE -> INTRO [label="Menu"; fontname="Consolas"]
+
+    PLAY -> RESULTS [weight=100; label="(finish chart)"; minlen=2]
+    RESULTS -> INTRO [label="Menu"; fontname="Consolas"]
+    RESULTS -> PLAY [label="Restart"; fontname="Consolas"]
+    RESULTS -> RESULTS [label="Start"; fontname="Consolas"]
+}

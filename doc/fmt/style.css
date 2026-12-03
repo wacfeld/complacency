@@ -1,0 +1,23 @@
+<style>
+div.sourceCode {
+	background-color: #E8E8E8;
+}
+
+.shaded {
+    padding-right: 2pt;
+    padding-left: 2pt;
+    padding-bottom: 2pt;
+	background-color: #E8E8E8;
+}
+body {
+    max-width: 40em;
+}
+
+blockquote > p {
+    color: #000000;
+}
+
+blockquote {
+    background-color: #F8F8F8;
+}
+</style>
