@@ -12,33 +12,28 @@ numbersections: true
 
 # Introduction
 
-<!-- **TODO** link to itch page -->
-
-*Complacency* is a 7-key rhythm game based around the song [The Inertia of Complacency](https://williamcarn.bandcamp.com/track/the-inertia-of-complacency) by William Carn.
-The game itself is called *Complacency* and the engine it runs on is called *Inertia*.
+[*Complacency*](https://jazzriot.itch.io/complacency) is a 7-key rhythm game based around the song [The Inertia of Complacency](https://williamcarn.bandcamp.com/track/the-inertia-of-complacency) by William Carn.
+The engine it runs on is called *Inertia*.
 
 Among other things, the engine supports:
 
 - [Randomized](#notes-and-randomization) note placement
-- Writing charts with [multiple voices](#labels-and-gotos)
-- Assigning fixed/random [colors](#colors) to notes/lanes
+- Charts with [multiple voices](#labels-and-gotos)
+- Assigning [colors](#colors) to notes
 
 The note-randomization process is augmented by numerous features, including:
 
 - The ability to make note placements [match](#matching-notes), [avoid](#avoiding-notes), or [correlate](#parallel-notes) with other notes
 - The ability to impose [clearances](#setting-clearances) on nearby notes in the same lane
-- The ability to [interrupt](#truncation) hold notes with other notes
-- The ability to dynamically [adjust](#holdtarget) the length of hold notes
-- [Blending](#truncate-color) of note colors
-- Assigning [groups](#truncate-group) to notes
+- The ability to dynamically [shorten](#truncation) or [lengthen](#holdtarget) hold notes based on their surroundings
 
 These features allow for efficient and expressive chart creation, ranging from very simple to extremely elaborate and detailed:
 
 - Charts created using this engine are capable of representing polyphonic, rhythmically complex music
 - Colors can be assigned to notes in order to color-code instruments and/or make the chart aesthetically pleasing
-- Randomized note placements can be used to add subtle variations to a chart or to completely randomize every aspect of a playthrough
+- Randomization can be used to add subtle variations to a chart or to completely randomize every aspect of a playthrough
 
-At the same time, the engine does not compromise on usability or playability:
+At the same time, the engine does not compromise on ease-of-use or playability:
 
 - Charts can be [written by hand](#chart-files)
 - Charts load lightning-fast, even ones containing a high degree of randomization and thousands of notes
@@ -52,7 +47,7 @@ This manual details everything there is to know about the game, including the [j
 
 The game has four different screens:
 
-- The Intro screen loops a calibration chart while allowing the user to select songs/charts and set [gameplay options](#config)
+- The Intro screen loops a calibration chart while allowing the user to select songs/charts and set [gameplay options](#settings-menu)
 - The Play screen appears during active gameplay
 - The Pause screen allows the user to pause gameplay in order to return to the Intro screen or restart the chart
 - The Results screen shows the user's rank, max combo, and other statistics after [finishing a chart](#results)
@@ -62,7 +57,7 @@ The game has four different screens:
 ## Controls
 
 - `Lane 1` through `Lane 7` are the keys used for gameplay
-- `Start` is used to begin gameplay, pause/resume during gameplay, and to view the [results BMP](#results-bmp) on the Results screen
+- `Start` is used to begin gameplay, pause/resume during gameplay, and to view the [results BMP](#results-bmp) from the Results screen
 - `Menu` is used to return to the Intro screen from the Pause and Results screens
 - `Restart` is used to restart the chart from the Pause and Results screens, and to reload the chart folder from the Intro screen
 - `Left`, `Right`, `Up`, and `Down` are used to navigate the [settings menu](#settings-menu)
@@ -90,11 +85,13 @@ Input|Default keyboard binding
 `Down`|Down Arrow
 `Shift`|Left Shift
 
+\newpage{}
+
 ### IIDX Controller
 
 > **Note:** IIDX controller bindings are hardcoded.
 > Also note that the IIDX controller does not have a `Shift` binding.
-> [Turntable sensitivity](#turntable-sensitivity) can be adjusted in the `config/` folder to make adjusting settings easier.
+> Turntable sensitivity can be adjusted by editing [`config/turntable.txt`](#turntable-sensitivity).
 
 ![IIDX bindings](iidx.png "IIDX bindings")
 
@@ -144,12 +141,12 @@ $t \in (b-140, \infty)$|match first judgment
 Tap notes receive two identical judgments, acting identically to a hold note with length 0.
 
 > **Note:** Because all notes receive two judgments, statistics such as max combo and rank counts are effectively doubled (e.x. a chart with 10 tap notes will have a max possible combo of 20).
-> However, early/late counts are only tracked for the first judgment of each note.
+> Early/late counts are only tracked for the first judgment of each note.
 
 ## Results
 
 To calculate final rank, all judgments are converted to their numerical score and averaged to compute the final score.
-The final score is then converted to a final rank according to the below table:
+The final score $s$ is then converted to a final rank according to the below table:
 
 Final score|Final rank
 :-|:-
@@ -170,32 +167,27 @@ Upon completing a chart, the game writes all judgments to a [BMP file](#results-
 - Final score out of 4
 - Final letter rank
 
-A Full Combo is achieved when the max combo equals the max possible combo (a.k.a. the total number of judgments in the chart).
+A full combo is achieved when the max combo equals the max possible combo (a.k.a. the total number of judgments in the chart).
 
 ### Results BMP
 
 > **Note:** All indices in this section are 0-indexed. All pixel coordinates are in row-major order, with $(0, 0)$ indexing the top-left pixel and $(y, x)$ indexing the pixel in row $y$, column $x$.
 
 Upon completing a chart, the game stores all judgment and timing information a bitmap file in `results/`.
-The filename has format <`[TIMESTAMP]_[SONG]_[CHART]_[FINAL SCORE]_[MAX COMBO].bmp`>, where the decimal point in the final score is replaced by a hyphen.
-This BMP contains everything needed to calculate the information shown on the Results screen, while also being viewable as an image.
+The filename has format <`[TIMESTAMP]_[SONG]_[CHART]_[FINAL SCORE]_[MAX COMBO].bmp`>, with the decimal point in the final score replaced by a hyphen.
+This BMP contains everything needed to calculate the information shown on the Results screen, while also being viewable as an image:
 
-The width of the BMP is always 14, with columns 0-6 storing judgments and columns 7-13 storing timings.
+- The width of the BMP is always 14, with columns 0-6 storing judgments and columns 7-13 storing timings
+- The height of the BMP is equal to $2x$, where $x$ is the number of unique timestamps containing a note head in the chart
+- Information for the  $n$th set of concurrent notes is stored in rows $2n$ and $2n+1$ (rows 0-1 store information for the first set of concurrent notes, rows 2-3 store information for the second set of concurrent notes, etc.)
 
-The height of the BMP is equal to $2x$, where $x$ is the number of unique timestamps containing a note head in the chart.
+Suppose a note in lane $k$ belongs to the $n$th set of concurrent notes:
 
-Information for the  $n$th set of concurrent notes is stored in rows $2n$ and $2n+1$ (rows 0-1 store information for the first set of concurrent notes, rows 2-3 store information for the second set of concurrent notes, etc.).
-
-Suppose a note in lane $k$ belongs to the $n$th set of concurrent notes.
-Pixels $(2n, k)$ and $(2n+1, k)$ store the note's judgment information, while pixel $(2n, k+7)$ stores the note's timing.
-
-Pixel $(2n, k)$ contains the [rank color](#timing-windows) corresponding to the note's first judgment.
-
-If the note is a hold note, pixel $(2n+1, k)$ contains the rank color for the second judgment.
-
-If the note is a tap note, pixel $(2n+1, k)$ will be black, as the second judgment always matches the first.
-
-Pixel $(2n+1, k+7)$ is always black.
+- Pixels $(2n, k)$ and $(2n+1, k)$ store the note's judgment information, while pixel $(2n, k+7)$ stores the note's timing
+- Pixel $(2n, k)$ contains the [rank color](#timing-windows) corresponding to the note's first judgment
+- If the note is a hold note, pixel $(2n+1, k)$ contains the rank color for the second judgment
+- If the note is a tap note, pixel $(2n+1, k)$ will be black, as the second judgment always matches the first
+- Pixel $(2n+1, k+7)$ is always black
 
 If the first judgment for the note failed automatically (i.e. it failed without any keypress), pixel $(2n, k+7)$ will be black.
 Otherwise, it will contain a 24-bit RGB color $(r, g, b)$ which falls into one of three cases:
@@ -213,7 +205,7 @@ Otherwise, it will contain a 24-bit RGB color $(r, g, b)$ which falls into one o
 
 Consider this BMP generated from playing the intro chart, as viewed in an image viewer with anti-aliasing turned off.
 
-> **Note:** You can play the intro chart by copying `assets/Rhythm/` into `charts/` and reloading the game.
+> **Note:** You can play the intro chart by copying `assets/Rhythm/` into `charts/` and reloading the chart directory.
 
 ![Example results BMP](example-result.png "Example results BMP"){ width=110px }
 
