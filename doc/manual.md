@@ -234,14 +234,14 @@ All other judgments failed automatically.
 The `config/` folder contains several config files which are read by the game on startup.
 Combined with the [settings menu](#settings-menu), they allow the user to configure gameplay options.
 
-If a config file is missing or malformed, it will be ignored and the corresponding settings will be set to their defaults.
+If a config file is missing or malformed, a warning will be printed to the console and the corresponding settings will be set to their defaults.
 
-A <`#`> character in a config file causes the rest of the line to be ignored, allowing for comments.
+> **Note:** A <`#`> character in a config file causes the rest of the line to be ignored, allowing for comments.
 
 ## Keybindings
 
 Keyboard bindings can be set in `config/keybinds.txt`.
-Keys are specified by their [SDL scancode](https://wiki.libsdl.org/SDL3/SDL_Scancode) and ordered the same as the default keybind [table](#keyboard).
+Keys are specified by their [SDL scancode](https://wiki.libsdl.org/SDL3/SDL_Scancode) and follow the same order as the default keybind [table](#keyboard).
 
 ## Turntable Sensitivity
 
@@ -250,7 +250,7 @@ A single number specifies how many left or right inputs a single revolution of t
 
 ## Custom Colors
 
-When the `CUSTOM` or `HYBRID` color modes are selected in the [settings menu](#settings-menu), the game sets note colors according to the lane colors provided in `config/colors.txt`.
+When the `CUSTOM` or `HYBRID` color modes are selected in the [settings menu](#settings-menu), the game sets lane colors according to `config/colors.txt`.
 It expects seven RGB hex strings corresponding to lanes 1 through 7.
 
 ## Settings Menu
@@ -263,16 +263,13 @@ Settings can be restored to their defaults by deleting the file.
 - `SONG` selects the song to be played
 - `CHART` selects the chart to be loaded for a given song
 - `SEEK` allows the user to start the song from a given timestamp
-- `OFFSET` lets the user set an input offset (ms)
-  - If hitting notes late, increase this value
-  - If hitting notes early, decrease this value
-- `V.OFFSET` lets the user set a visual offset (ms)
-  - If the monitor has a delay, increase this value
-- `SPEED` controls note speed (px/s)
+- `OFFSET` lets the user set the input offset
+- `V.OFFSET` lets the user set the visual offset
+- `SPEED` controls note fall speed
 - `COLORS` allows the user to select a color mode
   - `SET BY CHART` allows the chart to set note [colors](#colors)
   - `CUSTOM` allows the user to set [custom note colors](#custom-colors) for each lane
-  - `HYBRID` causes the color of note heads to be custom, and the color of note bodies to be set by chart
+  - `HYBRID` causes the color of note heads to be custom, and the color of note bodies to be set by the chart
   - `OFF` disables note colors
 - `JUDGMENT` controls the judgment overlay
   - `DEFAULT` displays the latest judgment
@@ -305,9 +302,10 @@ You will need:
 - [`SDL3_ttf`](https://github.com/libsdl-org/SDL_mixer)
 - [`SDL3_mixer`](https://github.com/libsdl-org/SDL_ttf)
 
-Instructions for installing SDL3 and its sub-libraries can be found on their respective pages.
+> **Note:** Instructions for installing SDL3 and its sub-libraries can be found on their respective pages.
+> You will also need [Mingw](https://www.mingw-w64.org/) for building on Windows.
 
-You will also need [Mingw](https://www.mingw-w64.org/) for building on Windows.
+To build the game, run
 
 ``` bash
 $ git clone https://github.com/wacfeld/complacency
@@ -316,7 +314,7 @@ $ mkdir bin build
 $ ./build.sh PLATFORM
 ```
 
-Where <`PLATFORM`> is either <`windows`> or <`linux`>.
+where <`PLATFORM`> is either <`windows`> or <`linux`>.
 
 The resulting build will be located in <`build/complacency-VERSION-PLATFORM-ARCHITECTURE/`>.
 A zip file will also be generated alongside it.
