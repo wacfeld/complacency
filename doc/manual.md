@@ -206,7 +206,8 @@ Otherwise, it will contain a 24-bit RGB color $(r, g, b)$ which falls into one o
 
 ![Timing colormap](colormap.png "Timing colormap")
 
-> **Note:** A list of the exact RGB values used can be found in `colormap.h` **TODO**
+> **Note:** A list of the exact RGB values used can be found in [`src/colormap.h`](https://github.com/wacfeld/complacency/blob/main/src/colormap.h).
+> The formula used to create them can be found in [`colors.py`](https://github.com/wacfeld/complacency/blob/main/colors.py).
 
 #### Example
 
@@ -290,7 +291,7 @@ Settings can be restored to their defaults by deleting the file.
 
 # Development
 
-**TODO** LINK TO SOURCE CODE
+The source code for the game is available at [https://github.com/wacfeld/complacency](https://github.com/wacfeld/complacency).
 
 ## Platform/Dependencies
 
@@ -316,9 +317,8 @@ Instructions for installing SDL3 and its sub-libraries can be found on their res
 
 You will also need [Mingw](https://www.mingw-w64.org/) for building on Windows.
 
-<!-- **TODO** -->
 ``` bash
-$ git clone LINK # the repository will be open-sourced on release
+$ git clone https://github.com/wacfeld/complacency
 $ cd complacency
 $ mkdir bin build
 $ ./build.sh PLATFORM
@@ -1678,7 +1678,7 @@ The midpoint of two hues between 0.0 and 1.0 is their "average" mod 1:
 - The midpoint of 0.1 and 0.9 is 0.0
 - The midpoint of 0.4 and 0.6 is 0.5
 
-See color.c **TODO** for implementation details.
+> **Note:** See [`src/color.c`](https://github.com/wacfeld/complacency/blob/main/src/color.c) for implementation details.
 
 #### Example
 
