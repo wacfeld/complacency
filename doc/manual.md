@@ -1552,7 +1552,7 @@ A [suffix](#suffix) is defined the same way.
 <digit> ::= "0" | "1" | "2" | "3" | "4" | "5" | "6"
 ```
 
-A [lane specifier](#lane-specifier) is either an asterisk <`*`> (which is an alias for <`012346`>) or one or more digits from 0 to 6.
+A [lane specifier](#lane-specifier) is either an asterisk <`*`> (which is an alias for <`0123456`>) or one or more digits from 0 to 6.
 
 ---
 
@@ -1570,14 +1570,14 @@ A [hold specifier](#hold-specifier) is a tilde <`~`> followed by one of:
 
 ## Decisions
 
-Every time the parser reads a note token, it must *decide* where the note will go.
+Every time the parser reads a [note token](#note-token), it must *decide* where the note will go.
 In addition, it may have to make changes to the note's color and length.
 
 This process consists of the following steps:
 
-1. Parse the [note token](#note-token) into its constituent [modifiers](#modifier), [constraints](#constraint), [lane specifier](#lane-specifier), and [hold specifier](#hold-specifier) (all of these except the lane specifier may be absent)
+1. [Parse](#note-syntax) the note token into its constituent [modifiers](#modifier), [constraints](#constraint), [lane specifier](#lane-specifier), and [hold specifier](#hold-specifier) (all of these except the lane specifier may be absent)
 1. **Extract the lane specifier** into an array of candidates
-1. **Apply all constraints**
+1. **Apply all constraints** to the candidates
 1. **Pick one of the remaining candidates** (a.k.a. make the decision)
 1. **Update all applicable constraints** based on the decision made
 1. Perform [truncation](#truncation), if applicable
@@ -1630,9 +1630,10 @@ A constraint with a symbol appearing for the first time since a [`reset symbols`
 
 At this point, if every element of `candidates` has been banned,
 the engine prints a warning to the console and skips the remaining steps.
+Otherwise, it decides on a lane in one of two ways:
 
-- If the note token contains the modifier <`^`>, then leftmost unbanned element of `candidates` will be picked
-- Otherwise, a random unbanned element will be picked
+- If the note token contains the modifier <`^`>, the leftmost unbanned element of `candidates` will be picked
+- If no such modifier is present, a random unbanned element will be picked
 
 In either case, the chosen index `i` and lane `L := candidates[i]` are remembered for the next section.
 
@@ -1660,9 +1661,9 @@ Set the variable `blendmode` to either `rgb` or `hsv` (default `rgb`).
 Whenever [truncation](#truncation) has to blend two colors,
 it checks the value of `blendmode`.
 
-If `blendmode` is `rgb`, then it averages the red, green, and blue values of the two colors.
+If `blendmode` is `rgb`, it averages the red, green, and blue values of the two colors.
 
-If `blendmode` is `hsv`, then it does the following steps:
+If `blendmode` is `hsv`, it does the following steps:
 
 1. Convert both colors to HSV
 1. Find the "midpoint" of the two hues
@@ -1705,18 +1706,18 @@ Set the variable `bpm` (default 60) to a given positive floating-point number.
 
 The engine will assume there are `bpm` beats per minute when converting between subdivisions and real time (1000 [subdivisions](#subdivision) equal one beat).
 
-It's recommended to set the BPM only once at the beginning of the chart, and then use [`tempbpm`](#tempbpm) if tempo-changes are required mid-song.
+It's recommended to set the BPM only once at the beginning of the chart, and then use [`tempbpm`](#tempbpm) if tempo changes are required mid-song.
 
 #### Example
 
 ``` inertia {.number-lines}
 bpm 120 # set bpm to 120
-goto !1
+goto !1 # goto 1 second
 A:
 time    # will output 2000
 
 bpm 240 # set bpm to 240
-goto !1
+goto !1 # goto 1 second
 time    # will output 4000
 
 # bpm is only used to convert between real time and subdivisions,
@@ -1805,7 +1806,9 @@ In other words, the saturation and value are always 1, and the hue is picked uni
 
 ### `end`
 
-Set the variable `end_time` (default -1) to the [current time](#current-time) (does NOT halt chart parsing).
+> **Note:** This command does NOT halt chart parsing.
+
+Set the variable `end_time` (default -1) to the [current time](#current-time).
 When `end_time` is non-negative, gameplay will halt once the time exceeds `end_time` subdivisions.
 
 Otherwise gameplay will halt once the song finishes playing.
@@ -1890,12 +1893,12 @@ else {
 }
 ```
 
-> **Note:** `truncate_gap` is the variable set by the [<`truncate gap`>](#truncate-gap) command.
+> **Note:** `truncate_gap` is the variable set by the [`truncate gap`](#truncate-gap) command.
 
-> **Note:** The notes searched on lines 3 and 4 are determined by the <`reset scope`> command.
+> **Note:** The notes searched on lines 3 and 4 are determined by the [`reset scope`](#reset-scope) command.
 
 In other words, the engine tries to extend the end of the hold note up to `target`, maintaining a clearance of `truncate_gap` from the next note in the lane if it exists.
-This will only ever extend the hold note or leave it unchanged; the engine will never shorten the hold note.
+This will only ever extend the hold note or leave it unchanged; this feature will never shorten the hold note.
 
 #### Example
 
@@ -1926,7 +1929,7 @@ holdtarget - # disable hold targets
 
 ### `hue`
 
-Set `current_hue` and `hue_shift`, and set `hue_active` to `true` (default `false`).
+Set `current_hue`,  `hue_shift`, and `hue_active` (default `false`).
 
 If `0.0 <= H <= 1.0` is an unsigned float and `S` is any float, then:
 
@@ -1937,8 +1940,10 @@ If `0.0 <= H <= 1.0` is an unsigned float and `S` is any float, then:
 - <`hue - S`> will set `hue_shift := S`
 - <`hue print`> will print the current values of `H` and `S` to the console
 
+`hue_active` will also be set to `true` for all of the above besides <`hue print`>.
+
 If `hue_active` is `true`, then any time a new note is placed,
-the engine will set  `note_color := HSV_TO_RGB(H, 1, 1)` and then `H += S`.
+the engine will set  `note_color := HSV_TO_RGB(H, 1, 1)` and then set `H += S`.
 
 `hue_active` is set to `false` when any `color` command is read.
 
@@ -2254,7 +2259,7 @@ The required number of subdivisions between two notes when applying an [undersco
 - The required clearance between the end of a tap note and the start of the new note is called the *backward clearance*
 - The required clearance between the end of a hold note and the start of the new note is called the *hold clearance*
 
-See the [Clearance](#clearance) command for more details.
+See the [`clearance`](#clearance) command for more details.
 
 ### Collision
 
@@ -2287,7 +2292,7 @@ A non-negative integer representing the number of subdivisions since the beginni
 When chart parsing begins, the current time is 0.
 When evaluating a [note line](#note-line), all [note heads](#note-head) are placed at the current time.
 
-The current time is updated after evaluating every note line and when evaluating [`goto`](#goto) commands.
+The current time is updated after evaluating every note line and through [`goto`](#goto) commands.
 
 ### Decision
 
@@ -2318,10 +2323,11 @@ If Y is eligible for truncation by X, then Y will be treated like a tap note whe
 
 ### End Time
 
-The time at which a note ends.
-Equal to a note's [start time](#start-time) plus its [length](#note-length).
+The time at which a note ends (equal to a note's [start time](#start-time) plus its [length](#note-length)).
 
 When the note is a tap note or a hold note with length zero, this is equal to the note's start time.
+
+Not to be confused with the variable `end_time` set by the [`end`](#end) command.
 
 ### Hold Color
 
@@ -2358,7 +2364,7 @@ See [Note Syntax](#note-syntax) for more details.
 
 Either <`^`> or <`&`>, placed at the start of a [note token](#note-token).
 
-- <`^`> instructs the engine to pick the leftmost unbanned lane in the [lane specifier](#lane-specifier), as opposed to picking randomly
+- <`^`> instructs the engine to pick the leftmost unbanned lane in the [lane specifier](#lane-specifier), as opposed to [deciding](#decisions) randomly
 - <`&`> indicates that this note may [truncate](#truncation) other notes
 
 See [Note Syntax](#note-syntax) for more details.
@@ -2396,7 +2402,7 @@ See [Note Syntax](#note-syntax) for more details.
 
 ### Scope
 
-The set of already-placed notes which the [underscore constraint](#the-underscore-constraint) as well as [truncation](#truncation) processes check.
+The set of already-placed notes which the [underscore constraint](#the-underscore-constraint), [truncation](#truncation), and [hold targets](#holdtarget) check.
 At any given point, the scope comprises all notes placed between the most recent <`reset scope`> command (or the start of the chart file initially) and the current note line, including already-placed note tokens on the current line.
 
 ### Start Color
@@ -2420,14 +2426,14 @@ If the chart's BPM is set to $X$, then one subdivision equals $60/X$ millisecond
 
 ### Suffix
 
-A [constraint](#constraint) appearing at the end of a [note token](#note-token).
+A [constraint](#constraint) appearing at the end of a [note token](#note-token) (but before the [hold specifier](#hold-specifier) if present).
 
 See [Note Syntax](#note-syntax) for more details.
 
 ### Symbol
 
 An [identifier](#identifier) that is associated with the outcome of a particular [decision](#decision).
-Symbols are are created and used via positive and negative [constraints](#constraint).
+Symbols are created and used via positive and negative [constraints](#constraint).
 
 See [Note Syntax](#note-syntax) for more details.
 
