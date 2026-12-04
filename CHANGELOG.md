@@ -1,8 +1,10 @@
-# unreleased
+# [1.0.0] 2026-12-04
 
 - migrate to new public repository
 - proofread and fix typos in manual
 - new LICENSE.txt
+- new README.md
+- finalize CREDITS.md
 
 # [0.8.0] 2026-12-02
 
