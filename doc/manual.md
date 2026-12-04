@@ -647,17 +647,20 @@ When randomizing, we often want the placement of one note to be informed by the 
 Inertia makes this possible by allowing you to store the outcomes of [*decisions*](#decision) (the act of assigning a note token to a lane) for future reference.
 
 Other notes can then be instructed to either match or avoid previously made decisions.
-This can be used to make note placements match, match with some offset, mirror each other, or deliberately not match, among other things.
+This can be used to make note placements match exactly, match with some offset, mirror each other, or stay out of each other's way, among other things.
 These new placements can in turn have their own decisions stored, allowing for intricate crafting of randomized patterns.
 
-Decisions are stored by attaching either a [*prefix*](#prefix) or [*suffix*](#suffix) to the start or end of a note token,
-in the form of a <`+`> or <`-`> followed by an [*identifier*](#identifier) (e.x. <`+a`>, <`-b`>).
-Prefixes/suffixes starting with <`+`> are *positive* (match another decision), while those starting with <`-`> are *negative* (avoid another decision).
-We call the identifier and the decision it stores a [*symbol*](#symbol), and we call prefixes and suffixes [*constraints*](#constraint).
+Decisions are stored by attaching a [*constraint*](#constraint) to the start or end of a note token,
+in the form of a <`+`> or <`-`> followed by an [*identifier*](#identifier) (e.x. <`+a`>, <`-b`>):
 
-Prefixes are generally used to store fixed decisions for long-term reference, while suffixes can be used to make a chain of decisions, each of which only cares about the outcome of the previous decision.
+- Constraints at the start of a note token are called [*prefixes*](#prefix)
+- Constraints at the end of a note token are colled [*suffixes*](#suffix)
+- Constraints starting with <`+`> are *positive* (match another decision)
+- Constraints starting with <`-`> are *negative* (avoid another decision)
 
-> **Note:** For a complete description of exactly how positive/negative constraints work behind-the-scenes, see the [Appendix](#decisions).
+Prefixes are generally used to store a fixed decision for long-term reference, while suffixes can be used to make a chain of decisions, each of which only cares about the outcome of the previous decision.
+
+> **Note:** For a complete description of exactly how constraints work behind-the-scenes, see the [Decisions](#decisions) section of the Appendix.
 
 #### Matching Notes
 
@@ -772,6 +775,8 @@ color 00FF00
 
 #### Avoiding Notes
 
+> **Note:** We will see a more versatile method of avoiding notes in the section on [Setting Clearances](#setting-clearances).
+
 Suppose we wish place a long hold note in some lane, and have everything else avoid it.
 We can achieve this with negative prefixes:
 
@@ -790,7 +795,7 @@ goto A
 1000 -a*
 ```
 
-The <`-a`> instructs each of the tap notes to lookup the lane assigned to the symbol <`a`>, and remove that lane from its list of candidates.
+The <`-a`> instructs each of the tap notes to look up the lane assigned to the symbol <`a`>, and remove that lane from its list of candidates.
 
 We can stack prefixes in order to impose multiple constraints on a note's placement:
 
@@ -879,7 +884,8 @@ Unlike prefixes, which store one decision on creation and remember it forever, s
 
 Upon being created in line 1, <`a`> will store the lane chosen for the first note.
 When it then appears in line 2, the <`-a`> suffix will ban the second note from choosing that lane.
-<`a`> will then overwrite its stored decision with whatever the second note chooses, in time for the process to repeat with the third note, and so on.
+<`a`> will then overwrite its stored decision with whatever the second note chooses,
+in time for the process to repeat on line 3, and so on.
 
 The result is the exact same as the example that uses prefixes, but only requiring one symbol for an indefinitely long chain of notes (and a single line which is easy to copy-paste).
 
@@ -925,7 +931,8 @@ A:
 goto +5000
 Z:
 
-# if a label follows a "~", the length will be set so the hold ends where the label was placed
+# if a label follows a "~",
+# the length will be set so the hold ends where the label was placed
 goto A
 1000 +a*~Z
 1000 -a+b*~Z
@@ -1010,7 +1017,7 @@ color FF0000
 ### Setting Clearances
 
 While symbols are very efficient at dealing with basic patterns,
-they can become ungainly when trying to manage multiple rhythmically dense voices,
+they can become ungainly when trying to manage multiple rhythmically independent voices,
 all of which need to avoid running into each other.
 
 For example, suppose we want to represent two voices with held eighth notes and another with tapped sixteenth notes.
@@ -1078,7 +1085,8 @@ $$
 is nonempty.
 
 This behavior is the same whether used in a prefix or suffix.
-<`_`> cannot be used in a positive constraint.
+
+> **Note:** <`_`> cannot be used in a positive constraint.
 
 Using this feature, we can (almost) recreate the above pattern like so:
 
@@ -1120,7 +1128,7 @@ at the cost of being marginally more computationally inefficient).
 In addition to being significantly cleaner and more scalable,
 modifying a voice no longer triggers a domino effect of symbols that need updating.
 Instead, each voice can be dealt with almost entirely independently of the others.
-Adding another voice would be as simple as copy-pasting <`250 -_*-q`> (or something similar) a bunch of times.
+Adding another line of sixteenth notes would be as simple as copy-pasting <`250 -_*-q`> (or something similar) a bunch of times.
 
 #### Forward and Backward Clearances
 
@@ -1128,7 +1136,7 @@ As already hinted at, the above example is not quite identical to the original,
 because tap notes may be placed within 250 subdivisions of the beginning of a hold note.
 
 We could fix this by reintroducing the symbols <`a`> through <`d`> and then constraining the blue notes accordingly.
-The engine, however, provides a much simpler way of enforcing this requirement, through the `clearance` command.
+The engine, however, provides a much simpler way of enforcing this requirement with <`-_`>, through the `clearance` command.
 
 We can set required clearances in the forward direction, the backward direction, or both.
 If <`X`> is an unsigned, non-negative integer, then:
@@ -1148,7 +1156,7 @@ $$
 
 is nonempty, where $F$ and $B$ are the forward and backward clearances respectively.
 
-> **Note:** The above formula is still not 100% accurate. There is an additional parameter called *hold clearance* which specifically pertains to the end of hold notes. See the [Appendix](#clearance) for details.
+> **Note:** The above formula is still not 100% accurate; there is an additional parameter called *hold clearance* which specifically pertains to the end of hold notes. See the [Appendix](#clearance) for details.
 
 $F$ and $B$ are initially set to 0, meaning default behavior can be restored with <`clearance 0`>.
 
