@@ -1,5 +1,5 @@
 ---
-title: Complacency !VERSION Manual
+title: Complacency v1.0.0 Manual
 author: Daniel Yu
 date: !DATE
 numbersections: true

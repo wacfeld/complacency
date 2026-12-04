@@ -1,5 +1,7 @@
-# [0.9.0] 2026-12-03
+# unreleased
 
+- migrate to new public repository
+- proofread and fix typos in manual
 - new LICENSE.txt
 
 # [0.8.0] 2026-12-02
