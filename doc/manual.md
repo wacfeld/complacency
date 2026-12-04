@@ -1212,7 +1212,7 @@ the bodies of hold notes.
 Hold notes may be deliberately interrupted or shortened in order to make room for other notes.
 This process is fine-tunable with a variety of parameters exposed by the <`truncate`> command.
 In combination with the clearance/underscore functionality described in the previous section,
-this greatly increases the expressive potential of hold-note-centric patterns as well as facilitating high-density pattern-creation in general.
+this greatly increases the expressive potential of hold-note-centric patterns as well as facilitating high-density pattern creation in general.
 
 #### Interrupt a Hold Note
 
@@ -1341,12 +1341,11 @@ truncate color mix
 
 When the <`&`> [*modifier*](#modifier) is used in conjunction with a <`-_`> constraint,
 the engine treats all other notes as if they were tap notes when applying the constraint.
-In other words, the current note will still avoid note heads, but it has free reign to interrupt the bodies of hold notes.
+In other words, the current note will still avoid note heads, but it has free rein to interrupt the bodies of hold notes.
 
 #### Facilitating Hold-Centric Patterns
 
 While truncation is often paired with the <`-_`> constraint, it does not have to be.
-
 Consider this excerpt from 0:48 to 1:00 of the chart for The Inertia of Complacency:
 
 ``` inertia {.number-lines}
@@ -1486,7 +1485,7 @@ As already mentioned, the `truncate` command allows us to change the behavior of
 It consists of four different subcommands:
 
 - [`truncate gap`](#truncate-gap) sets the length of the gap between the truncated note and the new note
-- [`truncate dur`](#truncate-dur) tells the engine whether to set the new note's length to that of the truncated note, or the length specified by the note token
+- [`truncate dur`](#truncate-dur) tells the engine how to determine the length of the new hold note, if applicable
 - [`truncate color`](#truncate-color) offers a number of methods for determining the color of the new note, including the option to blend the original colors together
 - [`truncate group`](#truncate-group), together with the [`group` command](#group), allows certain notes to be made immune to truncation
 
