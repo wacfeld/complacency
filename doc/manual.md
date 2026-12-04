@@ -435,7 +435,7 @@ If no `bpm` command appears in the chart then the BPM will default to 60.
 
 The following sections sometimes use the following terms to refer to common note lengths and durations:
 
-Note Name|Duration (Subdivisions)
+Note Name|Subdivisions
 -:|:-
 quarter | 1000
 eighth  | 500

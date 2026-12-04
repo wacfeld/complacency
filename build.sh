@@ -45,8 +45,9 @@ cp CHANGELOG.md $BUILDPATH
 
 cp MANUAL.pdf $BUILDPATH
 cp CREDITS.md $BUILDPATH
-cp FEEDBACK.txt $BUILDPATH
 
 # create zip file
 cd build
 zip -r $BUILDDIR.zip $BUILDDIR
+
+echo "build finished without any errors!"
